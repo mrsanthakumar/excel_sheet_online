@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f7fb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 15px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 15px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      background: #4285f4;
+      color: white;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #3367d6;
+    }
+
+    #message {
+      margin-top: 15px;
+      text-align: center;
+    }
+
+    .link {
+      margin-top: 15px;
+      text-align: center;
+    }
+
+    a {
+      color: #4285f4;
+      text-decoration: none;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="card">
+  <h2>Create Account</h2>
+
+  <form id="signupForm">
+    <input type="text" id="name" placeholder="Full Name" required>
+
+    <input type="email" id="email" placeholder="Email Address" required>
+
+    <input type="tel" id="phone" placeholder="Phone Number" required>
+
+    <button type="submit">Sign Up</button>
+  </form>
+
+  <div id="message"></div>
+
+  <div class="link">
+    Already have an account?
+    <a href="login.html">Login</a>
+  </div>
+</div>
+
+<script>
+const scriptURL = "https://script.google.com/macros/s/AKfycbwh6wmq-as27s0TcHY9U9FwDOarOHGdbFmWhwbR0TN__Vc1AMynEEr0Vi9gputuEK1sJA/exec";
+
+document.getElementById("signupForm")
+  .addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const message = document.getElementById("message");
+
+    const formData = new FormData();
+
+    formData.append("action", "signup");
+    formData.append("name", document.getElementById("name").value);
+    formData.append("email", document.getElementById("email").value);
+    formData.append("phone", document.getElementById("phone").value);
+
+    try {
+
+      const response = await fetch(scriptURL, {
+        method: "POST",
+        body: formData
+      });
+
+      const result = await response.json();
+
+      if (result.result === "success") {
+        message.style.color = "green";
+        message.textContent = result.message;
+
+        this.reset();
+
+        setTimeout(() => {
+          window.location.href = "login.html";
+        }, 1500);
+
+      } else {
+        message.style.color = "red";
+        message.textContent = result.message;
+      }
+
+    } catch (error) {
+      console.error(error);
+
+      message.style.color = "red";
+      message.textContent = "Submission failed.";
+    }
+  });
+</script>
+
+</body>
+</html>
+

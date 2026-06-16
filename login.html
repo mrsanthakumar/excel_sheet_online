@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #f4f7fb;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 400px;
+      background: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 25px;
+      color: #333;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 15px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 15px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 6px;
+      background: #4285f4;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #3367d6;
+    }
+
+    #message {
+      margin-top: 15px;
+      text-align: center;
+      min-height: 20px;
+    }
+
+    .link {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .link a {
+      color: #4285f4;
+      text-decoration: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="card">
+
+    <h2>Login</h2>
+
+    <form id="loginForm">
+
+      <input
+        type="email"
+        id="email"
+        placeholder="Email Address"
+        required
+      >
+
+      <input
+        type="tel"
+        id="phone"
+        placeholder="Phone Number"
+        required
+      >
+
+      <button type="submit">Login</button>
+
+    </form>
+
+    <div id="message"></div>
+
+    <div class="link">
+      Don't have an account?
+      <a href="signup.html">Create Account</a>
+    </div>
+
+  </div>
+
+  <script>
+    const scriptURL = "https://script.google.com/macros/s/AKfycbzmTxr5L1AMYAjHLvmoJhI5w4THZHI9Q0CTwnPCSSU5IVwG_69oG48bPBadkjkvhK0r8g/exec";
+    // If already logged in, redirect to dashboard
+    if (localStorage.getItem("isLoggedIn") === "true") {
+      window.location.href = "dashboard.html";
+    }
+
+    const loginForm = document.getElementById("loginForm");
+    const message = document.getElementById("message");
+
+    loginForm.addEventListener("submit", async function (e) {
+
+      e.preventDefault();
+
+      message.style.color = "#333";
+      message.textContent = "Checking login...";
+
+      const formData = new FormData();
+
+      formData.append("action", "login");
+      formData.append(
+        "email",
+        document.getElementById("email").value.trim()
+      );
+      formData.append(
+        "phone",
+        document.getElementById("phone").value.trim()
+      );
+
+      try {
+
+        const response = await fetch(scriptURL, {
+          method: "POST",
+          body: formData
+        });
+
+        const text = await response.text();
+
+        console.log("Status:", response.status);
+        console.log("Response:", text);
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const result = JSON.parse(text);
+
+        if (result.result === "success" && result.user) {
+
+          localStorage.setItem("isLoggedIn", "true");
+          localStorage.setItem("userName", result.user.name);
+          localStorage.setItem("userEmail", result.user.email);
+
+          message.style.color = "green";
+          message.textContent = "Login successful!";
+
+          setTimeout(() => {
+            window.location.href = "dashboard.html";
+          }, 1000);
+
+        } else {
+
+          message.style.color = "red";
+          message.textContent =
+            result.message || "Invalid email or phone number";
+        }
+
+      } catch (error) {
+
+        console.error(error);
+
+        message.style.color = "red";
+        message.textContent = "Login failed. Check the browser console (F12).";
+      }
+
+    });
+  </script>
+
+</body>
+</html>
+

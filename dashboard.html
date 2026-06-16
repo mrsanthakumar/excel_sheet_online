@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #f4f7fb;
+    }
+
+    .header {
+      background: #4285f4;
+      color: white;
+      padding: 15px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 40px auto;
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      margin-top: 0;
+    }
+
+    button {
+      background: #e53935;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    button:hover {
+      background: #c62828;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="header">
+    <h2>Dashboard</h2>
+    <button id="logoutBtn">Logout</button>
+  </div>
+
+  <div class="container">
+    <h1 id="welcomeText"></h1>
+
+    <p>You are successfully logged in.</p>
+
+    <p><strong>Email:</strong> <span id="email"></span></p>
+  </div>
+
+  <script>
+    const isLoggedIn = localStorage.getItem("isLoggedIn");
+
+    if (isLoggedIn !== "true") {
+      window.location.href = "login.html";
+    }
+
+    const userName = localStorage.getItem("userName");
+    const userEmail = localStorage.getItem("userEmail");
+
+    document.getElementById("welcomeText").textContent =
+      `Welcome, ${userName}!`;
+
+    document.getElementById("email").textContent = userEmail;
+
+    document.getElementById("logoutBtn")
+      .addEventListener("click", function () {
+
+        localStorage.removeItem("isLoggedIn");
+        localStorage.removeItem("userName");
+        localStorage.removeItem("userEmail");
+
+        window.location.href = "login.html";
+      });
+  </script>
+
+</body>
+</html>
+
